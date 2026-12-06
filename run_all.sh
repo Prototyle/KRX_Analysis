@@ -6,6 +6,8 @@ python src/eda.py
 python src/train_models.py
 python src/figures.py
 python src/story_figure.py
+python src/covid_figure.py
+python src/why_vol_figure.py
 python src/vol_explain_figure.py
 python src/slide_figures.py
 python src/report_figures.py

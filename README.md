@@ -27,6 +27,8 @@ KOSPI·KOSDAQ 시가총액 상위 500개 종목을 대상으로, **다음 달(�
 │   ├── train_models.py    # 회귀·분류 모델 학습/튜닝/평가, DM 검정, Ablation
 │   ├── figures.py         # 결과 그림, SHAP 해석
 │   ├── story_figure.py    # 서론 그림 (2026 메모리 반도체 랠리·급락)
+│   ├── covid_figure.py    # 서론 그림 (2020 코로나 시기 과열 종목)
+│   ├── why_vol_figure.py  # 서론 그림 (수익률 vs 변동성: 지난달→다음 달)
 │   ├── vol_explain_figure.py  # 변동성 설명 그림
 │   ├── slide_figures.py   # 발표용 그림 (데이터·방법·하이브리드 등)
 │   ├── report_figures.py  # 보고서용 그림 (변수 26개 상관, 지난달 vs 다음 달 변동성)
