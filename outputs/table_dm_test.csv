@@ -1,0 +1,6 @@
+﻿,mean_loss_diff,t_stat,p_value
+HAR vs 선형회귀(전체 피처),-0.004732,-0.473616,0.635773
+HAR vs Random Forest,-0.000687,-0.110778,0.911792
+HAR vs LightGBM,-0.009792,-0.930526,0.352099
+HAR vs 하이브리드(HAR 수준+LGBM 상대),0.014258,7.062324,0.0
+Naive vs HAR 회귀,0.044751,5.606348,0.0

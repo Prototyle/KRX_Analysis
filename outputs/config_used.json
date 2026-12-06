@@ -1,0 +1,50 @@
+{
+ "rf": {
+  "max_depth": 8,
+  "min_samples_leaf": 200
+ },
+ "lgbm": {
+  "objective": "regression",
+  "learning_rate": 0.03,
+  "num_leaves": 15,
+  "min_child_samples": 400,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.8,
+  "reg_lambda": 1.0,
+  "n_estimators": 123,
+  "random_state": 42,
+  "verbose": -1
+ },
+ "features": [
+  "l_rv_d",
+  "l_rv_w",
+  "l_rv_m",
+  "l_rv_q",
+  "l_rv_y",
+  "l_pk_m",
+  "l_idio_q",
+  "log_mcap",
+  "log_price",
+  "kosdaq",
+  "log_age",
+  "beta",
+  "ret_m",
+  "ret_q",
+  "ret_y",
+  "skew_q",
+  "max_m",
+  "min_m",
+  "turn_m",
+  "turn_shock",
+  "log_amt_m",
+  "illiq_m",
+  "limit_q",
+  "zero_vol_q",
+  "l_mkt_rv_m",
+  "mkt_ret_m"
+ ],
+ "n_train": 29985,
+ "n_val": 11994,
+ "n_test": 16989
+}
