@@ -17,6 +17,5 @@ for ax, (code, name, col) in zip(axs, [("033780", "KT&G", C["gray"]), ("000660",
     ax.set_ylabel("일별 등락률 (%)")
     ax.grid(axis="x", visible=False)
 axs[0].set_ylim(-17, 17)
-fig.suptitle("변동성 = 흔들림의 크기 (2026년 1~6월 일별 등락률)", fontsize=12, fontweight="bold", color=C["text"])
 fig.tight_layout()
 fig.savefig("outputs/figures/fig_vol_explain.png"); plt.close(fig)

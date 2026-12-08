@@ -34,8 +34,8 @@ MODELS = ["Naive(과거 21일 RV)", "HAR 회귀", "선형회귀(전체 피처)",
 MCOL = {"Naive(과거 21일 RV)": C["gray"], "HAR 회귀": C["orange"], "선형회귀(전체 피처)": C["yellow"],
         "Random Forest": C["aqua"], "LightGBM": C["violet"], HYB: C["blue"]}
 for models, fname, title in [
-        (MODELS[:-1], "fig_rmse_by_year_base.png", "연도별 테스트 RMSE (기존 모델): 2026년 급변 국면에서 단독 모델은 HAR보다 나빠짐"),
-        (MODELS, "fig_rmse_by_year.png", "연도별 테스트 RMSE: 하이브리드를 더하면 2026년에도 가장 낮음")]:
+        (MODELS[:-1], "fig_rmse_by_year_base.png", "연도별 모델 테스트"),
+        (MODELS, "fig_rmse_by_year.png", "하이브리드 추가 후 연도별 모델 테스트")]:
     fig, ax = plt.subplots(figsize=(8, 3.8))
     x = np.arange(len(yr.columns)); n = len(models); w = 0.81 / n
     for i, k in enumerate(models):

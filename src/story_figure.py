@@ -21,6 +21,6 @@ ax.axvspan(pd.Timestamp("2026-07-01"), pd.Timestamp("2026-07-31"), color="#000",
 ax.text(pd.Timestamp("2026-07-16"), ax.get_ylim()[1] * 0.78, "2026년 7월", ha="center", fontsize=8, color=C["text2"])
 ax.axhline(100, color="#bbb", lw=0.8)
 ax.set_ylabel("주가 지수 (2025년 말 = 100)")
-ax.set_title("AI 메모리 반도체 랠리와 2026년 7월 급락")
+ax.set_title("2026 AI 메모리 사이클")
 ax.legend(fontsize=8, loc="upper left")
 fig.savefig("outputs/figures/fig_story_memory.png"); plt.close(fig)

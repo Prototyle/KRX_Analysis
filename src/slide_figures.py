@@ -81,8 +81,8 @@ g = pr.groupby("date")[["y"] + [k for k, *_ in LINES]].mean()
 g = np.exp(g) * 100
 g.index = (g.index.to_period("M") + 1).to_timestamp()   # 예측 대상 월로 표시
 for lines, fname, title in [
-        (LINES[:-1], "s_monthly_pred_base.png", "2026년: 실제 변동성은 치솟았는데, 기존 모델 예측은 따라가지 못했다"),
-        (LINES, "s_monthly_pred.png", "하이브리드를 더하면: 2026년에도 HAR 수준까지 따라간다")]:
+        (LINES[:-1], "s_monthly_pred_base.png", "2026년 증시와 비교"),
+        (LINES, "s_monthly_pred.png", "하이브리드 추가 후 2026년 증시와 비교")]:
     fig, ax = plt.subplots(figsize=(10, 4.2))
     ax.plot(g.index, g.y, color=C["text"], lw=2.6, label="실제")
     for k, lab, c, lw, ls in lines:
@@ -109,10 +109,10 @@ for i, (name, lvl, mult, fin, act) in enumerate(rows):
     ax.bar(i + w, act, w * 0.9, color=C["gray"]); ax.text(i + w, act + 2, f"{act:.0f}%", ha="center", fontsize=9)
 ax.set_xticks(x, [r[0] for r in rows])
 from matplotlib.patches import Patch
-ax.legend(handles=[Patch(color=C["orange"], label="① 시장 전체 수준 (HAR)"), Patch(color=C["blue"], label="② × 종목 배수 (AI) = 최종 예측"),
+ax.legend(handles=[Patch(color=C["orange"], label="① 시장 전체 수준 (HAR)"), Patch(color=C["blue"], label="② × 종목 배수 (LightGBM) = 최종 예측"),
                    Patch(color=C["gray"], label="실제 7월")], fontsize=8, loc="upper left")
 ax.set_ylim(0, 150); ax.set_ylabel("7월 연 변동성 (%)")
-ax.set_title("2026년 6월 말, 하이브리드가 7월을 예측한 과정")
+ax.set_title("하이브리드의 7월 예측")
 ax.grid(axis="x", visible=False)
 fig.savefig(f"{OUT}/s_hybrid_example.png"); plt.close(fig)
 
