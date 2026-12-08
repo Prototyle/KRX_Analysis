@@ -21,7 +21,7 @@ fig.savefig(f"{OUT}/s_data_counts.png"); plt.close(fig)
 
 # 2) 정보와 다음 달 변동성의 관계 (순위상관 상위)
 items = [("rv_q", "지난 3달 변동성", "v"), ("pk_m", "하루 최고-최저가 차이", "v"), ("rv_m", "지난달 변동성", "v"),
-         ("turn_m", "거래 활발함 (회전율)", "t"), ("max_m", "한 달 중 최대 상승일", "c"), ("rv_d", "어제 변동성", "v"),
+         ("turn_m", "회전율", "t"), ("max_m", "한 달 중 최대 상승일", "c"), ("rv_d", "어제 변동성", "v"),
          ("kosdaq", "코스닥 여부", "c"), ("ret_q", "최근 3개월 상승률", "c"), ("turn_shock", "거래 급증", "t"),
          ("log_mcap", "회사 크기 (시가총액)", "c")]
 cr = p[[k for k, _, _ in items] + ["target_rv"]].corr("spearman")["target_rv"]
@@ -34,8 +34,8 @@ for i, v in enumerate(vals):
     ax.text(v + (0.01 if v >= 0 else -0.01), i, f"{v:.2f}", va="center", ha="left" if v >= 0 else "right", fontsize=8)
 ax.axvline(0, color="#999", lw=0.8); ax.set_xlim(-0.1, 0.8)
 from matplotlib.patches import Patch
-ax.legend(handles=[Patch(color=C["gray"], label="과거 변동성"), Patch(color=C["blue"], label="회사 특징"),
-                   Patch(color=C["orange"], label="거래 특징")], fontsize=8, loc="lower right")
+ax.legend(handles=[Patch(color=C["gray"], label="과거 변동성"), Patch(color=C["blue"], label="종목 특성"),
+                   Patch(color=C["orange"], label="거래 특성")], fontsize=8, loc="lower right")
 ax.set_title("26개 정보 중 다음 달 변동성과 관련이 큰 것"); ax.set_xlabel("함께 움직이는 정도 (순위상관, 1이 최대)")
 ax.grid(axis="y", visible=False)
 fig.savefig(f"{OUT}/s_info_corr.png"); plt.close(fig)
@@ -118,7 +118,7 @@ fig.savefig(f"{OUT}/s_hybrid_example.png"); plt.close(fig)
 
 # 7) 쉬운 이름의 변수 중요도
 PLAIN = {"l_rv_q": "지난 3달 변동성", "l_pk_m": "하루 최고-최저가 차이", "l_rv_y": "지난 1년 변동성", "ret_q": "최근 3개월 상승률",
-         "turn_m": "거래 활발함 (회전율)", "kosdaq": "코스닥 여부", "l_rv_m": "지난달 변동성", "ret_m": "최근 1개월 상승률",
+         "turn_m": "회전율", "kosdaq": "코스닥 여부", "l_rv_m": "지난달 변동성", "ret_m": "최근 1개월 상승률",
          "l_idio_q": "시장과 무관한 흔들림", "ret_y": "최근 1년 상승률", "l_rv_w": "지난주 변동성", "beta": "시장 따라 움직이는 정도",
          "log_mcap": "회사 크기", "turn_shock": "거래 급증", "max_m": "한 달 중 최대 상승일"}
 bst = lgb.Booster(model_file="outputs/lgbm_relative.txt")
@@ -129,8 +129,8 @@ imp = pd.Series({b: (S[b] + S.get(b + "_cs", 0)).abs().mean() for b in base}).so
 grp = lambda k: "v" if k.startswith("l_") else ("t" if k in ("turn_m", "turn_shock", "log_amt_m", "illiq_m", "limit_q", "zero_vol_q") else "c")
 fig, ax = plt.subplots(figsize=(6.4, 4))
 ax.barh([PLAIN.get(k, k) for k in imp.index][::-1], imp.values[::-1], color=[gc[grp(k)] for k in imp.index][::-1], height=0.62)
-ax.legend(handles=[Patch(color=C["gray"], label="과거 변동성"), Patch(color=C["blue"], label="회사 특징"),
-                   Patch(color=C["orange"], label="거래 특징")], fontsize=8, loc="lower right")
+ax.legend(handles=[Patch(color=C["gray"], label="과거 변동성"), Patch(color=C["blue"], label="종목 특성"),
+                   Patch(color=C["orange"], label="거래 특성")], fontsize=8, loc="lower right")
 ax.set_xlabel("예측에 미친 영향 (평균 |SHAP|)"); ax.set_title("모델이 중요하게 본 정보 상위 8")
 ax.grid(axis="y", visible=False)
 fig.savefig(f"{OUT}/s_shap_plain.png"); plt.close(fig)
@@ -138,12 +138,12 @@ print(rows); print(imp.round(3))
 
 # 8) 모델별 RMSE와 R² 나란히
 reg = pd.read_csv("outputs/table_regression.csv", index_col=0)
-names = {"Naive(과거 21일 RV)": "Naive", "HAR 회귀": "HAR", "선형회귀(전체 피처)": "선형회귀 (참고)",
-         "Random Forest": "Random Forest (참고)", "LightGBM": "LightGBM", HYB: "하이브리드 (제안)"}
-order = ["Naive(과거 21일 RV)", "선형회귀(전체 피처)", "Random Forest", "LightGBM", "HAR 회귀", HYB][::-1]
+names = {"Naive(과거 21일 RV)": "Naive", "HAR 회귀": "HAR", "선형회귀(전체 피처)": "선형회귀",
+         "Random Forest": "Random Forest", "LightGBM": "LightGBM", HYB: "하이브리드 (제안)"}
+order = ["Naive(과거 21일 RV)", "HAR 회귀", "선형회귀(전체 피처)", "Random Forest", "LightGBM", HYB][::-1]
 colr = {HYB: C["blue"], "HAR 회귀": C["orange"], "LightGBM": C["violet"]}
 fig, axs = plt.subplots(1, 2, figsize=(8.4, 5.6), sharey=True)
-for ax, met, lab, lim in [(axs[0], "RMSE", "RMSE (오차) · 짧을수록 정확", (0.36, 0.48)), (axs[1], "R2_OOS", "R² (설명력) · 길수록 좋음 (1이 만점)", (0, 0.55))]:
+for ax, met, lab, lim in [(axs[0], "RMSE", "RMSE (오차) · 짧을수록 정확", (0.36, 0.48)), (axs[1], "R2_OOS", r"$R^2$ (설명력) · 길수록 좋음 (1이 만점)", (0, 0.55))]:
     vals = [reg.loc[k, met] for k in order]
     ax.barh([names[k] for k in order], vals, color=[colr.get(k, C["gray"]) for k in order], height=0.62)
     for i, v in enumerate(vals):
