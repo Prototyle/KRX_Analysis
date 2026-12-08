@@ -29,16 +29,20 @@ ax.set_xlim(0.35, 0.475); ax.set_xlabel("테스트 RMSE (log RV, 낮을수록 �
 ax.set_title("모델별 예측 오차 (테스트: 2024.01~2026.10)"); ax.grid(axis="y", visible=False)
 fig.savefig(f"{F}/fig_model_rmse.png"); plt.close(fig)
 
-# 2) 연도별 RMSE
-fig, ax = plt.subplots(figsize=(6.4, 3.6))
-show = ["HAR 회귀", "LightGBM", "Random Forest", HYB]
-col = {"HAR 회귀": C["orange"], "LightGBM": C["violet"], "Random Forest": C["aqua"], HYB: C["blue"]}
-x = np.arange(len(yr.columns)); w = 0.2
-for i, k in enumerate(show):
-    ax.bar(x + (i - 1.5) * w, yr.loc[k].values, w * 0.9, color=col[k], label=SHORT[k])
-ax.set_xticks(x, [f"{c}년" for c in yr.columns]); ax.set_ylim(0.3, 0.53)
-ax.set_ylabel("RMSE"); ax.legend(ncol=4, fontsize=8, loc="upper left")
-ax.set_title("연도별 테스트 RMSE: 2026년 급변 국면에서 트리 모델 단독은 HAR보다 나빠짐")
+# 2) 연도별 RMSE (6개 모델)
+MODELS = ["Naive(과거 21일 RV)", "HAR 회귀", "선형회귀(전체 피처)", "Random Forest", "LightGBM", HYB]
+MCOL = {"Naive(과거 21일 RV)": C["gray"], "HAR 회귀": C["orange"], "선형회귀(전체 피처)": C["yellow"],
+        "Random Forest": C["aqua"], "LightGBM": C["violet"], HYB: C["blue"]}
+fig, ax = plt.subplots(figsize=(8, 3.8))
+x = np.arange(len(yr.columns)); w = 0.135
+for i, k in enumerate(MODELS):
+    xs = x + (i - 2.5) * w
+    ax.bar(xs, yr.loc[k].values, w * 0.9, color=MCOL[k], label=SHORT[k])
+    for xi, v in zip(xs, yr.loc[k].values):
+        ax.text(xi, v + 0.003, f"{v + 1e-9:.3f}", ha="center", va="bottom", fontsize=6.3, rotation=90, color=C["text"])
+ax.set_xticks(x, [f"{c}년" for c in yr.columns]); ax.set_ylim(0.3, 0.56)
+ax.set_ylabel("RMSE (낮을수록 좋음)"); ax.legend(ncol=6, fontsize=7.5, loc="upper left")
+ax.set_title("연도별 테스트 RMSE: 2026년 급변 국면에서 머신러닝·선형회귀 단독은 HAR보다 나빠짐")
 ax.title.set_fontsize(10.5); ax.grid(axis="x", visible=False)
 fig.savefig(f"{F}/fig_rmse_by_year.png"); plt.close(fig)
 

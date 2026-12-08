@@ -72,21 +72,24 @@ ax.set_title("데이터 기간 나누기: 학습 · 검증 · 테스트")
 ax.grid(axis="x", visible=False)
 fig.savefig(f"{OUT}/s_split_timeline.png"); plt.close(fig)
 
-# 5) 월별 예측 vs 실제 (테스트 구간, 종목 평균)
-g = pr.groupby("date").agg(act=("y", "mean"), har=("HAR 회귀", "mean"), lgb=("LightGBM", "mean"), hyb=(HYB, "mean"))
+# 5) 월별 예측 vs 실제 (테스트 구간, 종목 평균, 6개 모델)
+HYB = "하이브리드(HAR 수준+LGBM 상대)"
+LINES = [("Naive(과거 21일 RV)", "Naive", C["gray"], 1.2, ":"), ("HAR 회귀", "HAR (통계)", C["orange"], 1.8, "-"),
+         ("선형회귀(전체 피처)", "선형회귀", C["yellow"], 1.2, "-"), ("Random Forest", "Random Forest", C["aqua"], 1.2, "-"),
+         ("LightGBM", "LightGBM", C["violet"], 1.8, "-"), (HYB, "하이브리드(제안)", C["blue"], 2.0, "--")]
+g = pr.groupby("date")[["y"] + [k for k, *_ in LINES]].mean()
 g = np.exp(g) * 100
 g.index = (g.index.to_period("M") + 1).to_timestamp()   # 예측 대상 월로 표시
-fig, ax = plt.subplots(figsize=(10, 4))
-ax.plot(g.index, g.act, color=C["text"], lw=2.4, label="실제")
-ax.plot(g.index, g.har, color=C["orange"], lw=1.8, label="통계 모형 (HAR)")
-ax.plot(g.index, g.lgb, color=C["violet"], lw=1.8, label="AI 단독 (LightGBM)")
-ax.plot(g.index, g.hyb, color=C["blue"], lw=1.8, ls="--", label="하이브리드")
-pk = g.loc["2026"].lgb.idxmax()
-ax.annotate(f"AI 예측 최고 {g.lgb.loc['2026'].max():.0f}%", (pk, g.lgb[pk]), xytext=(-60, -75), textcoords="offset points",
-            fontsize=9, color=C["violet"], arrowprops=dict(arrowstyle="-", color=C["violet"]))
+fig, ax = plt.subplots(figsize=(10, 4.2))
+ax.plot(g.index, g.y, color=C["text"], lw=2.6, label="실제")
+for k, lab, c, lw, ls in LINES:
+    ax.plot(g.index, g[k], color=c, lw=lw, ls=ls, label=lab)
+pk = g.loc["2026"]["LightGBM"].idxmax()
+ax.annotate(f"LightGBM 예측 최고 {g.loc['2026']['LightGBM'].max():.0f}%", (pk, g["LightGBM"][pk]), xytext=(-60, -80),
+            textcoords="offset points", fontsize=9, color=C["violet"], arrowprops=dict(arrowstyle="-", color=C["violet"]))
 ax.axvspan(pd.Timestamp("2026-01-01"), g.index.max() + pd.offsets.MonthEnd(0), color="#000", alpha=0.05, lw=0)
-ax.set_ylabel("종목 평균 변동성 (%)"); ax.legend(fontsize=9, loc="upper left", ncol=2)
-ax.set_title("2026년: 실제 변동성은 치솟았는데, AI 예측은 50% 근처에 머물렀다")
+ax.set_ylabel("종목 평균 변동성 (%)"); ax.legend(fontsize=8.5, loc="upper left", ncol=4)
+ax.set_title("2026년: 실제 변동성은 치솟았는데, 머신러닝 예측은 50% 근처에 머물렀다")
 ax.grid(axis="x", visible=False)
 fig.savefig(f"{OUT}/s_monthly_pred.png"); plt.close(fig)
 
