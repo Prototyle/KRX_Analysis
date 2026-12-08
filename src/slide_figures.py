@@ -80,18 +80,20 @@ LINES = [("Naive(과거 21일 RV)", "Naive", C["gray"], 1.2, ":"), ("HAR 회귀"
 g = pr.groupby("date")[["y"] + [k for k, *_ in LINES]].mean()
 g = np.exp(g) * 100
 g.index = (g.index.to_period("M") + 1).to_timestamp()   # 예측 대상 월로 표시
-fig, ax = plt.subplots(figsize=(10, 4.2))
-ax.plot(g.index, g.y, color=C["text"], lw=2.6, label="실제")
-for k, lab, c, lw, ls in LINES:
-    ax.plot(g.index, g[k], color=c, lw=lw, ls=ls, label=lab)
-pk = g.loc["2026"]["LightGBM"].idxmax()
-ax.annotate(f"LightGBM 예측 최고 {g.loc['2026']['LightGBM'].max():.0f}%", (pk, g["LightGBM"][pk]), xytext=(-60, -80),
-            textcoords="offset points", fontsize=9, color=C["violet"], arrowprops=dict(arrowstyle="-", color=C["violet"]))
-ax.axvspan(pd.Timestamp("2026-01-01"), g.index.max() + pd.offsets.MonthEnd(0), color="#000", alpha=0.05, lw=0)
-ax.set_ylabel("종목 평균 변동성 (%)"); ax.legend(fontsize=8.5, loc="upper left", ncol=4)
-ax.set_title("2026년: 실제 변동성은 치솟았는데, 머신러닝 예측은 50% 근처에 머물렀다")
-ax.grid(axis="x", visible=False)
-fig.savefig(f"{OUT}/s_monthly_pred.png"); plt.close(fig)
+for lines, fname, title in [
+        (LINES[:-1], "s_monthly_pred_base.png", "2026년: 실제 변동성은 치솟았는데, 기존 모델 예측은 따라가지 못했다"),
+        (LINES, "s_monthly_pred.png", "하이브리드를 더하면: 2026년에도 HAR 수준까지 따라간다")]:
+    fig, ax = plt.subplots(figsize=(10, 4.2))
+    ax.plot(g.index, g.y, color=C["text"], lw=2.6, label="실제")
+    for k, lab, c, lw, ls in lines:
+        ax.plot(g.index, g[k], color=c, lw=lw, ls=ls, label=lab)
+    pk = g.loc["2026"]["LightGBM"].idxmax()
+    ax.annotate(f"LightGBM 예측 최고 {g.loc['2026']['LightGBM'].max():.0f}%", (pk, g["LightGBM"][pk]), xytext=(-60, -80),
+                textcoords="offset points", fontsize=9, color=C["violet"], arrowprops=dict(arrowstyle="-", color=C["violet"]))
+    ax.axvspan(pd.Timestamp("2026-01-01"), g.index.max() + pd.offsets.MonthEnd(0), color="#000", alpha=0.05, lw=0)
+    ax.set_ylabel("종목 평균 변동성 (%)"); ax.legend(fontsize=8.5, loc="upper left", ncol=4)
+    ax.set_title(title); ax.grid(axis="x", visible=False)
+    fig.savefig(f"{OUT}/{fname}"); plt.close(fig)
 
 # 6) 하이브리드 예시: 2026-06-30 SK하이닉스
 q = pr[pr.date == "2026-06-30"]; lv = q["HAR 회귀"].mean()
